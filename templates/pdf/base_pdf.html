@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}{{ report_title }} - {{ system_name }}{% endblock %}
+    </title>
+    {% load static %}
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{% static 'css/pdf_reports.css' %}"
+    />
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="pdf-header">
+      {% if logo_url %}
+      <img src="{{ logo_url }}" alt="Logo" class="logo" />
+      {% endif %}
+
+      <h1>{% block header_title %}{{ system_name }}{% endblock %}</h1>
+
+      {% block header_subtitle %}
+      <div class="subtitle">{{ report_title }}</div>
+      {% endblock %} {% if report_description %}
+      <div class="subtitle">{{ report_description }}</div>
+      {% endif %}
+
+      <div class="generated-info">
+        {% load i18n %} {% trans 'Generated on' %} {{ generated_at|date:"F d, Y
+        \at H:i" }} {% if generated_by %} {% trans 'by' %} {{
+        generated_by.get_full_name }} {% endif %}
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="pdf-content">{% block content %} {% endblock %}</div>
+
+    <!-- Footer -->
+    <div class="pdf-footer">
+      {% block footer %}
+      <div>
+        {% load i18n %} &copy; {% now "Y" %} {{ system_name }}. {% trans 'All
+        rights reserved.' %}
+      </div>
+      <div class="text-muted" style="font-size: 9px; margin-top: 5px">
+        {% trans 'This document was generated automatically and contains
+        sensitive information. Please handle with care.' %}
+      </div>
+      {% endblock %}
+    </div>
+  </body>
+</html>

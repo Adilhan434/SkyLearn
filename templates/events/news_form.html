@@ -1,0 +1,194 @@
+{% extends "base.html" %} {% load static crispy_forms_tags %} {% block title
+%}{{ title }}{% endblock title %} {% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">{{ title }}</h3>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">{{ form.title|as_crispy_field }}</div>
+
+            <div class="mb-3">{{ form.excerpt|as_crispy_field }}</div>
+
+            <div class="mb-3">{{ form.content|as_crispy_field }}</div>
+
+            <div class="mb-3">{{ form.featured_image|as_crispy_field }}</div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                {{ form.publish_date|as_crispy_field }}
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="row">
+                  <div class="col-6">
+                    <div class="form-check mt-4">
+                      {{ form.is_published }}
+                      <label
+                        class="form-check-label"
+                        for="{{ form.is_published.id_for_label }}"
+                      >
+                        Publish Article
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-check mt-4">
+                      {{ form.is_featured }}
+                      <label
+                        class="form-check-label"
+                        for="{{ form.is_featured.id_for_label }}"
+                      >
+                        Featured Article
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr />
+
+            <h5>Targeting & Relations</h5>
+
+            <div class="mb-3">
+              <label class="form-label">Target Departments (Optional)</label>
+              {{ form.departments }}
+              <div class="form-text">Leave empty to target all departments</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Related Events (Optional)</label>
+              {{ form.related_events }}
+              <div class="form-text">
+                Select events that are related to this news article
+              </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between">
+              <a href="{% url 'events:news_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Cancel
+              </a>
+              <div>
+                <button
+                  type="submit"
+                  name="action"
+                  value="save_draft"
+                  class="btn btn-outline-primary me-2"
+                >
+                  <i class="fas fa-save"></i> Save as Draft
+                </button>
+                <button
+                  type="submit"
+                  name="action"
+                  value="publish"
+                  class="btn btn-primary"
+                >
+                  <i class="fas fa-paper-plane"></i> {{ title }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Handle save as draft vs publish
+    const form = document.querySelector("form");
+    const isPublishedCheckbox = document.getElementById(
+      "{{ form.is_published.id_for_label }}"
+    );
+
+    form.addEventListener("submit", function (e) {
+      const action = e.submitter.value;
+
+      if (action === "save_draft") {
+        // Uncheck published when saving as draft
+        isPublishedCheckbox.checked = false;
+      } else if (action === "publish") {
+        // Check published when publishing
+        isPublishedCheckbox.checked = true;
+      }
+    });
+
+    // Auto-resize textarea
+    const contentTextarea = document.getElementById(
+      "{{ form.content.id_for_label }}"
+    );
+    if (contentTextarea) {
+      contentTextarea.style.minHeight = "300px";
+
+      contentTextarea.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = Math.max(300, this.scrollHeight) + "px";
+      });
+    }
+
+    // Image preview
+    const imageInput = document.getElementById(
+      "{{ form.featured_image.id_for_label }}"
+    );
+    if (imageInput) {
+      imageInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            // Remove existing preview
+            const existingPreview = document.querySelector(".image-preview");
+            if (existingPreview) {
+              existingPreview.remove();
+            }
+
+            // Create new preview
+            const preview = document.createElement("div");
+            preview.className = "image-preview mt-2";
+            preview.innerHTML = `
+                        <img src="${e.target.result}" 
+                             class="img-thumbnail" 
+                             style="max-height: 200px; max-width: 100%;"
+                             alt="Preview">
+                        <div class="mt-1">
+                            <small class="text-muted">Preview of selected image</small>
+                        </div>
+                    `;
+            imageInput.parentNode.appendChild(preview);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .form-check-input:checked[type="checkbox"] {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+  }
+
+  .image-preview {
+    text-align: center;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+  }
+</style>
+{% endblock %}

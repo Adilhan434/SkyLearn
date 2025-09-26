@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}School News{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-5">School News</h1>
+                {% if user.is_staff %}
+                <a href="{% url 'events:news_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create News
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured News -->
+    {% if featured_news %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h4 mb-3">Featured News</h2>
+            <div class="row">
+                {% for article in featured_news %}
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100 featured-card">
+                        {% if article.featured_image %}
+                            <img src="{{ article.featured_image.url }}" class="card-img-top" alt="{{ article.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary">Featured</span>
+                                <small class="text-muted">{{ article.publish_date|date:"M d, Y" }}</small>
+                            </div>
+                            <h5 class="card-title">{{ article.title }}</h5>
+                            <p class="card-text">{{ article.excerpt|default:article.content|truncatewords:20 }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-eye"></i> {{ article.views }} views
+                                </small>
+                                <a href="{% url 'events:news_detail' article.slug %}" class="btn btn-primary btn-sm">
+                                    Read More
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-10">
+                            <input type="text" class="form-control" name="search" 
+                                   placeholder="Search news articles..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Articles -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="h4 mb-3">Latest News</h2>
+            
+            {% for article in news %}
+            <article class="card mb-4 news-article">
+                <div class="card-body">
+                    <div class="row">
+                        {% if article.featured_image %}
+                        <div class="col-md-3">
+                            <img src="{{ article.featured_image.url }}" 
+                                 alt="{{ article.title }}"
+                                 class="img-fluid rounded"
+                                 style="height: 150px; width: 100%; object-fit: cover;">
+                        </div>
+                        <div class="col-md-9">
+                        {% else %}
+                        <div class="col-12">
+                        {% endif %}
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h3 class="card-title mb-1">
+                                        <a href="{% url 'events:news_detail' article.slug %}" class="text-decoration-none">
+                                            {{ article.title }}
+                                        </a>
+                                    </h3>
+                                    <div class="article-meta">
+                                        <small class="text-muted">
+                                            <i class="fas fa-user"></i> {{ article.created_by.get_full_name|default:article.created_by.username }}
+                                            <i class="fas fa-calendar ms-2"></i> {{ article.publish_date|date:"F d, Y" }}
+                                            <i class="fas fa-eye ms-2"></i> {{ article.views }} views
+                                        </small>
+                                    </div>
+                                </div>
+                                {% if article.is_featured %}
+                                    <span class="badge bg-primary">Featured</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="card-text">{{ article.excerpt|default:article.content|truncatewords:30 }}</p>
+                            
+                            {% if article.departments.exists %}
+                            <div class="mb-2">
+                                <small class="text-muted">Departments: </small>
+                                {% for department in article.departments.all %}
+                                    <span class="badge bg-secondary me-1">{{ department.title }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{% url 'events:news_detail' article.slug %}" class="btn btn-outline-primary">
+                                    Read Full Article <i class="fas fa-arrow-right"></i>
+                                </a>
+                                
+                                {% if user.is_staff and user == article.created_by or user.is_superuser %}
+                                <div>
+                                    <a href="{% url 'events:news_edit' article.slug %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No news articles found</h4>
+                <p class="text-muted">Try adjusting your search criteria or check back later.</p>
+                {% if user.is_staff %}
+                <a href="{% url 'events:news_create' %}" class="btn btn-primary">
+                    Create the first news article
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if news.has_other_pages %}
+    <nav aria-label="News pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if news.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ news.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    Page {{ news.number }} of {{ news.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if news.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ news.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ news.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Last</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<style>
+.featured-card {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.featured-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+}
+
+.news-article {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.news-article:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.article-meta {
+    font-size: 0.9rem;
+}
+
+.article-meta i {
+    color: #6c757d;
+}
+
+.card-title a {
+    color: inherit;
+}
+
+.card-title a:hover {
+    color: #0d6efd;
+}
+</style>
+{% endblock %}

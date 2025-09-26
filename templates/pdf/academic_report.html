@@ -1,0 +1,172 @@
+{% extends 'pdf/base_pdf.html' %} {% load i18n %} {% block content %}
+<!-- Summary Statistics -->
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Academic Overview' %}</h2>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <span class="stat-number">{{ total_programs }}</span>
+      <div class="stat-label">{% trans 'Total Programs' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ total_courses }}</span>
+      <div class="stat-label">{% trans 'Total Courses' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ total_students }}</span>
+      <div class="stat-label">{% trans 'Total Students' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ total_lecturers }}</span>
+      <div class="stat-label">{% trans 'Total Lecturers' %}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Programs Section -->
+{% if programs %}
+<div class="report-section page-break-inside-avoid">
+  <h2 class="section-title">{% trans 'Programs' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Program Title' %}</th>
+        <th>{% trans 'Courses' %}</th>
+        <th>{% trans 'Students Enrolled' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for program in programs %}
+      <tr>
+        <td>{{ program.title }}</td>
+        <td>{{ program.courses_count|default:0 }}</td>
+        <td>{{ program.students_count|default:0 }}</td>
+        <td>
+          <span class="badge badge-success">{% trans 'Active' %}</span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Courses Section -->
+{% if courses %}
+<div class="report-section page-break-before">
+  <h2 class="section-title">{% trans 'Courses Overview' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Course Code' %}</th>
+        <th>{% trans 'Course Title' %}</th>
+        <th>{% trans 'Program' %}</th>
+        <th>{% trans 'Level' %}</th>
+        <th>{% trans 'Credit' %}</th>
+        <th>{% trans 'Semester' %}</th>
+        <th>{% trans 'Enrolled' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course in courses %}
+      <tr>
+        <td class="font-weight-bold">{{ course.code }}</td>
+        <td>{{ course.title }}</td>
+        <td>{{ course.program.title }}</td>
+        <td>{{ course.level }}</td>
+        <td class="text-center">{{ course.credit }}</td>
+        <td>{{ course.semester }}</td>
+        <td class="text-center">{{ course.enrolled_count|default:0 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Academic Sessions -->
+{% if sessions %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Academic Sessions' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Session' %}</th>
+        <th>{% trans 'Status' %}</th>
+        <th>{% trans 'Next Session Begins' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for session in sessions %}
+      <tr>
+        <td>{{ session.session }}</td>
+        <td>
+          {% if session.is_current_session %}
+          <span class="badge badge-success">{% trans 'Current' %}</span>
+          {% else %}
+          <span class="badge badge-info">{% trans 'Inactive' %}</span>
+          {% endif %}
+        </td>
+        <td>{{ session.next_session_begins|date:"F d, Y"|default:"N/A" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Recent Activities -->
+{% if activities %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Recent System Activities' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Activity Summary' %}</h4>
+    <p>{% trans 'Last 30 days of system activities and changes' %}</p>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Date' %}</th>
+        <th>{% trans 'Activity' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for activity in activities %}
+      <tr>
+        <td>{{ activity.created_at|date:"M d, Y H:i" }}</td>
+        <td>{{ activity.message }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="2" class="text-center text-muted">
+          {% trans 'No recent activities found.' %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Report Notes -->
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Report Notes' %}</h2>
+  <ul class="report-list">
+    <li>{% trans 'This report includes all active programs and courses.' %}</li>
+    <li>
+      {% trans 'Student enrollment numbers reflect current academic session.' %}
+    </li>
+    <li>{% trans 'Activity logs are limited to the most recent entries.' %}</li>
+    <li>{% trans 'All data is accurate as of the generation timestamp.' %}</li>
+  </ul>
+</div>
+{% endblock %}

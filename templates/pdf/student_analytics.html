@@ -1,0 +1,229 @@
+{% extends 'pdf/base_pdf.html' %} {% load i18n %} {% block content %}
+<!-- Executive Summary -->
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Student Analytics Summary' %}</h2>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <span class="stat-number">{{ total_students }}</span>
+      <div class="stat-label">{% trans 'Total Students' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ active_students }}</span>
+      <div class="stat-label">{% trans 'Active Students' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ average_gpa|floatformat:2 }}</span>
+      <div class="stat-label">{% trans 'Average GPA' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ total_enrollments }}</span>
+      <div class="stat-label">{% trans 'Course Enrollments' %}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Students by Program -->
+{% if program_distribution %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Student Distribution by Program' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Program' %}</th>
+        <th class="text-center">{% trans 'Students' %}</th>
+        <th class="text-center">{% trans 'Percentage' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for program_data in program_distribution %}
+      <tr>
+        <td>{{ program_data.program_title }}</td>
+        <td class="text-center font-weight-bold">
+          {{ program_data.student_count }}
+        </td>
+        <td class="text-center">
+          {{ program_data.percentage|floatformat:1 }}%
+        </td>
+        <td>
+          {% if program_data.student_count > 0 %}
+          <span class="badge badge-success">{% trans 'Active' %}</span>
+          {% else %}
+          <span class="badge badge-warning">{% trans 'No Students' %}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Academic Performance -->
+{% if performance_data %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Academic Performance Analysis' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Performance Metrics' %}</h4>
+    <p>{% trans 'Analysis based on course completions and grades' %}</p>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Grade Range' %}</th>
+        <th class="text-center">{% trans 'Students' %}</th>
+        <th class="text-center">{% trans 'Percentage' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for grade_data in performance_data %}
+      <tr>
+        <td>{{ grade_data.grade_range }}</td>
+        <td class="text-center">{{ grade_data.count }}</td>
+        <td class="text-center">{{ grade_data.percentage|floatformat:1 }}%</td>
+        <td>
+          {% if grade_data.grade_range == 'A' %}
+          <span class="badge badge-success">{% trans 'Excellent' %}</span>
+          {% elif grade_data.grade_range == 'B' %}
+          <span class="badge badge-info">{% trans 'Good' %}</span>
+          {% elif grade_data.grade_range == 'C' %}
+          <span class="badge badge-warning">{% trans 'Average' %}</span>
+          {% else %}
+          <span class="badge badge-danger">{% trans 'Below Average' %}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Top Performing Students -->
+{% if top_students %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Top Performing Students' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Rank' %}</th>
+        <th>{% trans 'Student ID' %}</th>
+        <th>{% trans 'Full Name' %}</th>
+        <th>{% trans 'Program' %}</th>
+        <th class="text-center">{% trans 'GPA' %}</th>
+        <th class="text-center">{% trans 'Courses Completed' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in top_students %}
+      <tr>
+        <td class="font-weight-bold text-primary">#{{ forloop.counter }}</td>
+        <td>{{ student.student.username }}</td>
+        <td>{{ student.student.get_full_name }}</td>
+        <td>{{ student.program.title }}</td>
+        <td class="text-center font-weight-bold text-success">
+          {{ student.gpa|floatformat:2 }}
+        </td>
+        <td class="text-center">{{ student.completed_courses }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Course Enrollment Trends -->
+{% if enrollment_trends %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Course Enrollment Trends' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Course' %}</th>
+        <th>{% trans 'Program' %}</th>
+        <th class="text-center">{% trans 'Enrolled' %}</th>
+        <th class="text-center">{% trans 'Capacity' %}</th>
+        <th class="text-center">{% trans 'Fill Rate' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course_data in enrollment_trends %}
+      <tr>
+        <td>{{ course_data.course_title }}</td>
+        <td>{{ course_data.program_title }}</td>
+        <td class="text-center">{{ course_data.enrolled_count }}</td>
+        <td class="text-center">{{ course_data.capacity|default:"N/A" }}</td>
+        <td class="text-center">
+          {% if course_data.fill_rate %} {{ course_data.fill_rate|floatformat:1
+          }}% {% else %} N/A {% endif %}
+        </td>
+        <td>
+          {% if course_data.fill_rate >= 80 %}
+          <span class="badge badge-success">{% trans 'High Demand' %}</span>
+          {% elif course_data.fill_rate >= 50 %}
+          <span class="badge badge-info">{% trans 'Moderate' %}</span>
+          {% else %}
+          <span class="badge badge-warning">{% trans 'Low Enrollment' %}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Student Demographics -->
+{% if demographics %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Student Demographics' %}</h2>
+
+  <div class="stats-container">
+    {% for demo in demographics %}
+    <div class="stat-card">
+      <span class="stat-number">{{ demo.count }}</span>
+      <div class="stat-label">{{ demo.category }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Recommendations' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Key Insights' %}</h4>
+    <ul class="report-list">
+      <li>
+        {% trans 'Monitor courses with low enrollment rates for potential
+        curriculum adjustments' %}
+      </li>
+      <li>
+        {% trans 'Consider additional support for students performing below
+        average' %}
+      </li>
+      <li>
+        {% trans 'Analyze high-performing students patterns for best practice
+        implementation' %}
+      </li>
+      <li>
+        {% trans 'Review program distribution to ensure balanced resource
+        allocation' %}
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

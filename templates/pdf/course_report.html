@@ -1,0 +1,277 @@
+{% extends 'pdf/base_pdf.html' %} {% load i18n %} {% block content %}
+<!-- Course Overview -->
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Course Performance Overview' %}</h2>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <span class="stat-number">{{ total_courses }}</span>
+      <div class="stat-label">{% trans 'Total Courses' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ active_courses }}</span>
+      <div class="stat-label">{% trans 'Active Courses' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ average_enrollment|floatformat:0 }}</span>
+      <div class="stat-label">{% trans 'Avg Enrollment' %}</div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-number">{{ completion_rate|floatformat:1 }}%</span>
+      <div class="stat-label">{% trans 'Completion Rate' %}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Course Details -->
+{% if courses %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Course Performance Details' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Course Code' %}</th>
+        <th>{% trans 'Course Title' %}</th>
+        <th>{% trans 'Lecturer' %}</th>
+        <th class="text-center">{% trans 'Enrolled' %}</th>
+        <th class="text-center">{% trans 'Pass Rate' %}</th>
+        <th class="text-center">{% trans 'Avg Grade' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course in courses %}
+      <tr>
+        <td class="font-weight-bold">{{ course.code }}</td>
+        <td>{{ course.title }}</td>
+        <td>
+          {% if course.lecturer %} {{ course.lecturer.get_full_name }} {% else
+          %}
+          <span class="text-muted">{% trans 'Not Assigned' %}</span>
+          {% endif %}
+        </td>
+        <td class="text-center">{{ course.enrolled_count|default:0 }}</td>
+        <td class="text-center">
+          {% if course.pass_rate %}
+          <span
+            class="{% if course.pass_rate >= 80 %}text-success{% elif course.pass_rate >= 60 %}text-warning{% else %}text-danger{% endif %}"
+          >
+            {{ course.pass_rate|floatformat:1 }}%
+          </span>
+          {% else %}
+          <span class="text-muted">N/A</span>
+          {% endif %}
+        </td>
+        <td class="text-center">
+          {% if course.average_grade %} {{ course.average_grade|floatformat:1 }}
+          {% else %}
+          <span class="text-muted">N/A</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if course.is_current_semester %}
+          <span class="badge badge-success">{% trans 'Current' %}</span>
+          {% else %}
+          <span class="badge badge-info">{% trans 'Scheduled' %}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Resource Utilization -->
+{% if resources %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Course Resources' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Resource Summary' %}</h4>
+    <p>{% trans 'Overview of course materials and digital resources' %}</p>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Course' %}</th>
+        <th class="text-center">{% trans 'Documents' %}</th>
+        <th class="text-center">{% trans 'Videos' %}</th>
+        <th class="text-center">{% trans 'Quizzes' %}</th>
+        <th class="text-center">{% trans 'Total Resources' %}</th>
+        <th>{% trans 'Status' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for resource in resources %}
+      <tr>
+        <td>{{ resource.course_title }}</td>
+        <td class="text-center">{{ resource.documents_count|default:0 }}</td>
+        <td class="text-center">{{ resource.videos_count|default:0 }}</td>
+        <td class="text-center">{{ resource.quizzes_count|default:0 }}</td>
+        <td class="text-center font-weight-bold">
+          {{ resource.total_resources }}
+        </td>
+        <td>
+          {% if resource.total_resources >= 10 %}
+          <span class="badge badge-success">{% trans 'Well Equipped' %}</span>
+          {% elif resource.total_resources >= 5 %}
+          <span class="badge badge-warning">{% trans 'Adequate' %}</span>
+          {% else %}
+          <span class="badge badge-danger">{% trans 'Needs Resources' %}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Lecturer Performance -->
+{% if lecturer_performance %}
+<div class="report-section page-break-before">
+  <h2 class="section-title">{% trans 'Lecturer Performance' %}</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Lecturer' %}</th>
+        <th class="text-center">{% trans 'Courses Assigned' %}</th>
+        <th class="text-center">{% trans 'Total Students' %}</th>
+        <th class="text-center">{% trans 'Avg Pass Rate' %}</th>
+        <th class="text-center">{% trans 'Performance' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lecturer in lecturer_performance %}
+      <tr>
+        <td>{{ lecturer.name }}</td>
+        <td class="text-center">{{ lecturer.courses_count }}</td>
+        <td class="text-center">{{ lecturer.total_students }}</td>
+        <td class="text-center">
+          <span
+            class="{% if lecturer.avg_pass_rate >= 80 %}text-success{% elif lecturer.avg_pass_rate >= 60 %}text-warning{% else %}text-danger{% endif %}"
+          >
+            {{ lecturer.avg_pass_rate|floatformat:1 }}%
+          </span>
+        </td>
+        <td class="text-center">
+          {% if lecturer.avg_pass_rate >= 80 %}
+          <span class="badge badge-success">{% trans 'Excellent' %}</span>
+          {% elif lecturer.avg_pass_rate >= 70 %}
+          <span class="badge badge-info">{% trans 'Good' %}</span>
+          {% elif lecturer.avg_pass_rate >= 60 %}
+          <span class="badge badge-warning">{% trans 'Average' %}</span>
+          {% else %}
+          <span class="badge badge-danger"
+            >{% trans 'Needs Improvement' %}</span
+          >
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Course Difficulty Analysis -->
+{% if difficulty_analysis %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Course Difficulty Analysis' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Analysis Methodology' %}</h4>
+    <p>
+      {% trans 'Based on pass rates, average grades, and student feedback' %}
+    </p>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>{% trans 'Difficulty Level' %}</th>
+        <th class="text-center">{% trans 'Courses' %}</th>
+        <th class="text-center">{% trans 'Avg Pass Rate' %}</th>
+        <th>{% trans 'Recommendations' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-success">{% trans 'Easy' %}</span></td>
+        <td class="text-center">{{ difficulty_analysis.easy_courses }}</td>
+        <td class="text-center">
+          {{ difficulty_analysis.easy_pass_rate|floatformat:1 }}%
+        </td>
+        <td>{% trans 'Consider increasing challenge level' %}</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-info">{% trans 'Moderate' %}</span></td>
+        <td class="text-center">{{ difficulty_analysis.moderate_courses }}</td>
+        <td class="text-center">
+          {{ difficulty_analysis.moderate_pass_rate|floatformat:1 }}%
+        </td>
+        <td>{% trans 'Well-balanced difficulty' %}</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="badge badge-warning">{% trans 'Challenging' %}</span>
+        </td>
+        <td class="text-center">
+          {{ difficulty_analysis.challenging_courses }}
+        </td>
+        <td class="text-center">
+          {{ difficulty_analysis.challenging_pass_rate|floatformat:1 }}%
+        </td>
+        <td>{% trans 'Monitor student support needs' %}</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="badge badge-danger">{% trans 'Very Difficult' %}</span>
+        </td>
+        <td class="text-center">{{ difficulty_analysis.difficult_courses }}</td>
+        <td class="text-center">
+          {{ difficulty_analysis.difficult_pass_rate|floatformat:1 }}%
+        </td>
+        <td>{% trans 'Consider curriculum review' %}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+<div class="report-section">
+  <h2 class="section-title">
+    {% trans 'Course Improvement Recommendations' %}
+  </h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Action Items' %}</h4>
+    <ul class="report-list">
+      <li>
+        {% trans 'Review courses with pass rates below 60% for potential
+        improvements' %}
+      </li>
+      <li>
+        {% trans 'Provide additional training for lecturers with below-average
+        performance' %}
+      </li>
+      <li>
+        {% trans 'Increase resource allocation for under-equipped courses' %}
+      </li>
+      <li>
+        {% trans 'Consider peer review sessions for high-performing lecturers'
+        %}
+      </li>
+      <li>{% trans 'Implement regular curriculum review cycles' %}</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

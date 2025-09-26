@@ -1,0 +1,180 @@
+{% extends "base.html" %} {% load static crispy_forms_tags %} {% block title
+%}{{ title }}{% endblock title %} {% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">{{ title }}</h3>
+        </div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="row">
+              <div class="col-md-8 mb-3">{{ form.title|as_crispy_field }}</div>
+              <div class="col-md-4 mb-3">
+                {{ form.priority|as_crispy_field }}
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                {{ form.event_type|as_crispy_field }}
+              </div>
+              <div class="col-md-6 mb-3">
+                {{ form.category|as_crispy_field }}
+              </div>
+            </div>
+
+            <div class="mb-3">{{ form.description|as_crispy_field }}</div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                {{ form.start_date|as_crispy_field }}
+              </div>
+              <div class="col-md-6 mb-3">
+                {{ form.end_date|as_crispy_field }}
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-8 mb-3">
+                {{ form.location|as_crispy_field }}
+              </div>
+              <div class="col-md-4 mb-3">
+                <div class="form-check mt-4">
+                  {{ form.all_day }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.all_day.id_for_label }}"
+                  >
+                    All Day Event
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <hr />
+
+            <h5>Audience & Publishing</h5>
+
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{ form.for_students }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.for_students.id_for_label }}"
+                  >
+                    For Students
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{ form.for_lecturers }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.for_lecturers.id_for_label }}"
+                  >
+                    For Lecturers
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{ form.for_staff }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.for_staff.id_for_label }}"
+                  >
+                    For Staff
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Target Departments (Optional)</label>
+              {{ form.departments }}
+              <div class="form-text">Leave empty to target all departments</div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <div class="form-check">
+                  {{ form.is_published }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.is_published.id_for_label }}"
+                  >
+                    Publish Event
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-check">
+                  {{ form.show_on_homepage }}
+                  <label
+                    class="form-check-label"
+                    for="{{ form.show_on_homepage.id_for_label }}"
+                  >
+                    Show on Homepage
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between">
+              <a href="{% url 'events:event_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Cancel
+              </a>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {{ title }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Handle all day event toggle
+    const allDayCheckbox = document.getElementById(
+      "{{ form.all_day.id_for_label }}"
+    );
+    const startDateInput = document.getElementById(
+      "{{ form.start_date.id_for_label }}"
+    );
+    const endDateInput = document.getElementById(
+      "{{ form.end_date.id_for_label }}"
+    );
+
+    function toggleTimeInputs() {
+      if (allDayCheckbox.checked) {
+        // Convert to date only
+        if (startDateInput.value) {
+          startDateInput.value = startDateInput.value.split("T")[0];
+        }
+        if (endDateInput.value) {
+          endDateInput.value = endDateInput.value.split("T")[0];
+        }
+        startDateInput.type = "date";
+        endDateInput.type = "date";
+      } else {
+        startDateInput.type = "datetime-local";
+        endDateInput.type = "datetime-local";
+      }
+    }
+
+    allDayCheckbox.addEventListener("change", toggleTimeInputs);
+    toggleTimeInputs(); // Initialize
+  });
+</script>
+{% endblock %}

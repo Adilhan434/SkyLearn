@@ -1,0 +1,264 @@
+{% extends "base.html" %} {% load static %} {% block title %}{{ news.title }}{%
+endblock title %} {% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              {% if news.is_featured %}
+              <span class="badge bg-primary">Featured</span>
+              {% endif %}
+            </div>
+            <div>
+              {% if user.is_staff and user == news.created_by or
+              user.is_superuser %}
+              <a
+                href="{% url 'events:news_edit' news.slug %}"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i class="fas fa-edit"></i> Edit
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h1 class="card-title">{{ news.title }}</h1>
+
+          <div class="article-meta mb-4 pb-3 border-bottom">
+            <div class="row">
+              <div class="col-md-8">
+                <p class="mb-1">
+                  <i class="fas fa-user text-primary"></i>
+                  <strong
+                    >{{
+                    news.created_by.get_full_name|default:news.created_by.username
+                    }}</strong
+                  >
+                </p>
+                <p class="mb-1">
+                  <i class="fas fa-calendar text-info"></i>
+                  {{ news.publish_date|date:"F d, Y \a\t g:i A" }}
+                </p>
+              </div>
+              <div class="col-md-4 text-md-end">
+                <p class="mb-1">
+                  <i class="fas fa-eye text-muted"></i>
+                  {{ news.views }} views
+                </p>
+                {% if news.updated_at != news.created_at %}
+                <p class="mb-1">
+                  <i class="fas fa-edit text-muted"></i>
+                  Updated {{ news.updated_at|date:"M d, Y" }}
+                </p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if news.featured_image %}
+          <div class="text-center mb-4">
+            <img
+              src="{{ news.featured_image.url }}"
+              alt="{{ news.title }}"
+              class="img-fluid rounded shadow-sm"
+              style="max-height: 400px; width: auto"
+            />
+          </div>
+          {% endif %} {% if news.excerpt %}
+          <div class="lead mb-4 p-3 bg-light rounded">{{ news.excerpt }}</div>
+          {% endif %}
+
+          <div class="article-content">{{ news.content|linebreaks }}</div>
+
+          {% if news.departments.exists %}
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="text-primary">Related Departments</h6>
+            <div>
+              {% for department in news.departments.all %}
+              <span class="badge bg-secondary me-1"
+                >{{ department.title }}</span
+              >
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %} {% if news.related_events.exists %}
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="text-primary">Related Events</h6>
+            <div class="row">
+              {% for event in news.related_events.all %}
+              <div class="col-md-6 mb-2">
+                <div class="card card-sm">
+                  <div class="card-body p-2">
+                    <h6 class="card-title mb-1">
+                      <a
+                        href="{% url 'events:event_detail' event.pk %}"
+                        class="text-decoration-none"
+                      >
+                        {{ event.title }}
+                      </a>
+                    </h6>
+                    <small class="text-muted">
+                      <i class="fas fa-calendar"></i> {{
+                      event.start_date|date:"M d, Y" }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card-footer bg-transparent">
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+              Published on {{ news.publish_date|date:"F d, Y" }}
+            </small>
+            <div>
+              <button
+                onclick="shareArticle()"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i class="fas fa-share"></i> Share
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Quick Actions -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0">Quick Actions</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a
+              href="{% url 'events:news_list' %}"
+              class="btn btn-outline-secondary"
+            >
+              <i class="fas fa-arrow-left"></i> Back to News
+            </a>
+            <button onclick="printArticle()" class="btn btn-outline-info">
+              <i class="fas fa-print"></i> Print Article
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related News -->
+      {% if related_news %}
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0">Related News</h6>
+        </div>
+        <div class="card-body p-0">
+          {% for article in related_news %}
+          <div class="p-3 border-bottom">
+            <h6 class="mb-1">
+              <a
+                href="{% url 'events:news_detail' article.slug %}"
+                class="text-decoration-none"
+              >
+                {{ article.title }}
+              </a>
+            </h6>
+            <small class="text-muted">
+              <i class="fas fa-calendar"></i> {{ article.publish_date|date:"M d,
+              Y" }} <i class="fas fa-eye ms-2"></i> {{ article.views }} views
+            </small>
+            {% if article.excerpt %}
+            <p class="small text-muted mt-1 mb-0">
+              {{ article.excerpt|truncatewords:15 }}
+            </p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .article-meta {
+    font-size: 0.9rem;
+    color: #6c757d;
+  }
+
+  .article-meta i {
+    width: 16px;
+    margin-right: 8px;
+  }
+
+  .article-content {
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  .article-content p {
+    margin-bottom: 1.2rem;
+  }
+
+  .card-sm {
+    font-size: 0.9rem;
+  }
+
+  .card-sm .card-body {
+    padding: 0.75rem;
+  }
+
+  .lead {
+    font-size: 1.1rem;
+    font-style: italic;
+  }
+
+  @media print {
+    .card-header,
+    .card-footer,
+    .btn,
+    .sidebar {
+      display: none !important;
+    }
+
+    .card {
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .article-content {
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+  }
+</style>
+
+<script>
+  function shareArticle() {
+    if (navigator.share) {
+      navigator.share({
+        title: "{{ news.title|escapejs }}",
+        text: "{{ news.excerpt|default:news.content|truncatewords:30|escapejs }}",
+        url: window.location.href,
+      });
+    } else {
+      // Fallback: copy URL to clipboard
+      navigator.clipboard.writeText(window.location.href).then(function () {
+        alert("Article URL copied to clipboard!");
+      });
+    }
+  }
+
+  function printArticle() {
+    window.print();
+  }
+</script>
+{% endblock %}

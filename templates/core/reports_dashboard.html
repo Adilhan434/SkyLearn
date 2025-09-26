@@ -1,0 +1,312 @@
+{% extends 'base.html' %} {% load i18n %} {% block title %}{% trans 'Reports
+Dashboard' %} | {% trans 'Learning management system' %}{% endblock title %} {%
+block content %}
+<nav style="--bs-breadcrumb-divider: '>'" aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">{% trans 'Home' %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {% trans 'Reports' %}
+    </li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="title-1">
+    <i class="fas fa-chart-bar"></i> {% trans 'Reports Dashboard' %}
+  </h1>
+</div>
+
+<div class="row">
+  <!-- Academic Reports Section -->
+  <div class="col-12 mb-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-graduation-cap"></i> {% trans 'Academic Reports' %}
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="card h-100 border-left-primary">
+              <div class="card-body">
+                <h6 class="card-title text-primary">
+                  {% trans 'Academic Overview' %}
+                </h6>
+                <p class="card-text">
+                  {% trans 'Comprehensive overview of programs, courses,
+                  students, and lecturers.' %}
+                </p>
+                <a
+                  href="{% url 'pdf_reports:academic_report' %}"
+                  class="btn btn-primary btn-sm"
+                  target="_blank"
+                >
+                  <i class="fas fa-file-pdf"></i> {% trans 'Generate Report' %}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="card h-100 border-left-success">
+              <div class="card-body">
+                <h6 class="card-title text-success">
+                  {% trans 'Student Analytics' %}
+                </h6>
+                <p class="card-text">
+                  {% trans 'Student performance analysis, demographics, and
+                  enrollment trends.' %}
+                </p>
+                <a
+                  href="{% url 'pdf_reports:student_analytics' %}"
+                  class="btn btn-success btn-sm"
+                  target="_blank"
+                >
+                  <i class="fas fa-file-pdf"></i> {% trans 'Generate Report' %}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="card h-100 border-left-info">
+              <div class="card-body">
+                <h6 class="card-title text-info">
+                  {% trans 'Course Performance' %}
+                </h6>
+                <p class="card-text">
+                  {% trans 'Course performance, resource utilization, and
+                  lecturer effectiveness.' %}
+                </p>
+                <a
+                  href="{% url 'pdf_reports:course_report' %}"
+                  class="btn btn-info btn-sm"
+                  target="_blank"
+                >
+                  <i class="fas fa-file-pdf"></i> {% trans 'Generate Report' %}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Directory Reports Section -->
+  <div class="col-12 mb-4">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-users"></i> {% trans 'Directory Reports' %}
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="card h-100 border-left-success">
+              <div class="card-body">
+                <h6 class="card-title text-success">
+                  {% trans 'Students Directory' %}
+                </h6>
+                <p class="card-text">
+                  {% trans 'Complete list of all registered students with
+                  detailed information.' %}
+                </p>
+                <div class="btn-group" role="group">
+                  <a
+                    href="{% url 'student_list_pdf' %}"
+                    class="btn btn-success btn-sm"
+                    target="_blank"
+                  >
+                    <i class="fas fa-file-pdf"></i> {% trans 'Basic List' %}
+                  </a>
+                  <a
+                    href="{% url 'pdf_reports:students_enhanced' %}"
+                    class="btn btn-outline-success btn-sm"
+                    target="_blank"
+                  >
+                    <i class="fas fa-file-pdf"></i> {% trans 'Enhanced' %}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="card h-100 border-left-warning">
+              <div class="card-body">
+                <h6 class="card-title text-warning">
+                  {% trans 'Lecturers Directory' %}
+                </h6>
+                <p class="card-text">
+                  {% trans 'Complete list of all lecturers with their course
+                  assignments.' %}
+                </p>
+                <div class="btn-group" role="group">
+                  <a
+                    href="{% url 'lecturer_list_pdf' %}"
+                    class="btn btn-warning btn-sm"
+                    target="_blank"
+                  >
+                    <i class="fas fa-file-pdf"></i> {% trans 'Basic List' %}
+                  </a>
+                  <a
+                    href="{% url 'pdf_reports:lecturers_enhanced' %}"
+                    class="btn btn-outline-warning btn-sm"
+                    target="_blank"
+                  >
+                    <i class="fas fa-file-pdf"></i> {% trans 'Enhanced' %}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reports Section -->
+  <div class="col-12 mb-4">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-cogs"></i> {% trans 'Custom Reports' %}
+        </h5>
+      </div>
+      <div class="card-body">
+        <p>{% trans 'Generate custom reports based on specific criteria:' %}</p>
+
+        <form
+          method="GET"
+          action="{% url 'pdf_reports:custom_report' %}"
+          target="_blank"
+          class="mb-3"
+        >
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="type" class="form-label"
+                >{% trans 'Report Type' %}</label
+              >
+              <select name="type" id="type" class="form-select">
+                <option value="academic">
+                  {% trans 'Academic Overview' %}
+                </option>
+                <option value="student">{% trans 'Student Analytics' %}</option>
+                <option value="course">{% trans 'Course Performance' %}</option>
+              </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label for="date_from" class="form-label"
+                >{% trans 'From Date' %} ({% trans 'Optional' %})</label
+              >
+              <input
+                type="date"
+                name="date_from"
+                id="date_from"
+                class="form-control"
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label for="date_to" class="form-label"
+                >{% trans 'To Date' %} ({% trans 'Optional' %})</label
+              >
+              <input
+                type="date"
+                name="date_to"
+                id="date_to"
+                class="form-control"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-info">
+            <i class="fas fa-file-pdf"></i> {% trans 'Generate Custom Report' %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-chart-line"></i> {% trans 'Quick Statistics' %}
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+              <div class="card-body">
+                <h2 class="card-title">{{ total_programs }}</h2>
+                <p class="card-text">{% trans 'Programs' %}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+              <div class="card-body">
+                <h2 class="card-title">{{ total_courses }}</h2>
+                <p class="card-text">{% trans 'Courses' %}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+              <div class="card-body">
+                <h2 class="card-title">{{ total_students }}</h2>
+                <p class="card-text">{% trans 'Students' %}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+              <div class="card-body">
+                <h2 class="card-title">{{ total_lecturers }}</h2>
+                <p class="card-text">{% trans 'Lecturers' %}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .border-left-primary {
+    border-left: 4px solid #007bff !important;
+  }
+
+  .border-left-success {
+    border-left: 4px solid #28a745 !important;
+  }
+
+  .border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+  }
+
+  .border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+  }
+
+  .card {
+    transition: transform 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %}

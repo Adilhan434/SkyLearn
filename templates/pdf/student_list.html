@@ -1,0 +1,41 @@
+{% extends 'pdf/base_pdf.html' %} {% load i18n %} {% block content %}
+<div class="report-section">
+  <h2 class="section-title">{% trans 'Students Directory' %}</h2>
+
+  <div class="summary-box">
+    <h4>{% trans 'Summary' %}</h4>
+    <p>{% trans 'Total Students:' %} <strong>{{ students.count }}</strong></p>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>{% trans 'ID No.' %}</th>
+        <th>{% trans 'Full Name' %}</th>
+        <th>{% trans 'Email' %}</th>
+        <th>{% trans 'Program' %}</th>
+        <th>{% trans 'Phone No.' %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr>
+        <td class="text-center">{{ forloop.counter }}.</td>
+        <td class="font-weight-bold">{{ student.student.username }}</td>
+        <td>{{ student.student.get_full_name }}</td>
+        <td>{{ student.student.email }}</td>
+        <td>{{ student.program.title }}</td>
+        <td>{{ student.student.phone|default:"N/A" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">
+          {% trans 'No Student(s) found.' %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

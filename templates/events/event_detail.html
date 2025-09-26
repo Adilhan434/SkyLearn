@@ -1,0 +1,250 @@
+{% extends "base.html" %} {% load static %} {% block title %}{{ event.title }}{%
+endblock title %} {% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="badge bg-primary"
+                >{{ event.get_event_type_display }}</span
+              >
+              {% if event.category %}
+              <span
+                class="badge"
+                style="background-color: {{ event.category.color }};"
+              >
+                {{ event.category.name }}
+              </span>
+              {% endif %} {% if event.priority == 'HIGH' %}
+              <span class="badge bg-danger">High Priority</span>
+              {% elif event.priority == 'URGENT' %}
+              <span class="badge bg-warning">Urgent</span>
+              {% endif %}
+            </div>
+            <div>
+              {% if user.is_staff and user == event.created_by or user ==
+              event.organizer or user.is_superuser %}
+              <a
+                href="{% url 'events:event_edit' event.pk %}"
+                class="btn btn-outline-primary btn-sm"
+              >
+                <i class="fas fa-edit"></i> Edit
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <h1 class="card-title">{{ event.title }}</h1>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h6 class="text-primary">Date & Time</h6>
+              <p class="mb-1">
+                <i class="fas fa-calendar"></i>
+                {{ event.start_date|date:"l, F d, Y" }}
+              </p>
+              {% if not event.all_day %}
+              <p class="mb-1">
+                <i class="fas fa-clock"></i>
+                {{ event.start_date|time:"g:i A" }} - {{
+                event.end_date|time:"g:i A" }}
+              </p>
+              {% else %}
+              <p class="mb-1">
+                <i class="fas fa-clock"></i>
+                All Day Event
+              </p>
+              {% endif %}
+              <p class="mb-0">
+                <small class="text-muted">
+                  Duration: {% if event.all_day %} Full Day {% else %} {{
+                  event.duration|floatformat:1 }} hours {% endif %}
+                </small>
+              </p>
+            </div>
+            <div class="col-md-6">
+              {% if event.location %}
+              <h6 class="text-primary">Location</h6>
+              <p class="mb-3">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ event.location }}
+              </p>
+              {% endif %}
+
+              <h6 class="text-primary">Organizer</h6>
+              <p class="mb-0">
+                <i class="fas fa-user"></i>
+                {{
+                event.organizer.get_full_name|default:event.organizer.username
+                }}
+              </p>
+            </div>
+          </div>
+
+          <h6 class="text-primary">Description</h6>
+          <div class="event-description mb-4">
+            {{ event.description|linebreaks }}
+          </div>
+
+          {% if event.departments.exists %}
+          <h6 class="text-primary">Target Departments</h6>
+          <div class="mb-3">
+            {% for department in event.departments.all %}
+            <span class="badge bg-secondary me-1">{{ department.title }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-primary">Audience</h6>
+              <div class="audience-tags">
+                {% if event.for_students %}
+                <span class="badge bg-info me-1">Students</span>
+                {% endif %} {% if event.for_lecturers %}
+                <span class="badge bg-success me-1">Lecturers</span>
+                {% endif %} {% if event.for_staff %}
+                <span class="badge bg-warning me-1">Staff</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-primary">Event Status</h6>
+              <div>
+                {% if event.is_upcoming %}
+                <span class="badge bg-success">Upcoming</span>
+                {% elif event.is_ongoing %}
+                <span class="badge bg-info">Ongoing</span>
+                {% else %}
+                <span class="badge bg-secondary">Past</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent">
+          <small class="text-muted">
+            Created by {{
+            event.created_by.get_full_name|default:event.created_by.username }}
+            on {{ event.created_at|date:"M d, Y" }} {% if event.updated_at !=
+            event.created_at %} • Last updated on {{ event.updated_at|date:"M d,
+            Y" }} {% endif %}
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Quick Actions -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0">Quick Actions</h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button onclick="addToCalendar()" class="btn btn-outline-primary">
+              <i class="fas fa-calendar-plus"></i> Add to Calendar
+            </button>
+            <button onclick="shareEvent()" class="btn btn-outline-info">
+              <i class="fas fa-share"></i> Share Event
+            </button>
+            <a
+              href="{% url 'events:event_list' %}"
+              class="btn btn-outline-secondary"
+            >
+              <i class="fas fa-arrow-left"></i> Back to Events
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Events -->
+      {% if related_events %}
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0">Related Events</h6>
+        </div>
+        <div class="card-body p-0">
+          {% for related_event in related_events %}
+          <div class="p-3 border-bottom">
+            <h6 class="mb-1">
+              <a
+                href="{% url 'events:event_detail' related_event.pk %}"
+                class="text-decoration-none"
+              >
+                {{ related_event.title }}
+              </a>
+            </h6>
+            <small class="text-muted">
+              <i class="fas fa-calendar"></i> {{
+              related_event.start_date|date:"M d, Y" }}
+            </small>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .event-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .audience-tags .badge {
+    font-size: 0.8rem;
+  }
+
+  .card-header .badge {
+    font-size: 0.8rem;
+  }
+</style>
+
+<script>
+  function addToCalendar() {
+    // Create a simple calendar event
+    const event = {
+      title: "{{ event.title|escapejs }}",
+      start: new Date("{{ event.start_date|date:'c' }}"),
+      end: new Date("{{ event.end_date|date:'c' }}"),
+      description: "{{ event.description|truncatewords:50|escapejs }}",
+      location: "{{ event.location|escapejs }}",
+    };
+
+    // Create Google Calendar URL
+    const startDate =
+      event.start.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const endDate =
+      event.end.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+    const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+      event.title
+    )}&dates=${startDate}/${endDate}&details=${encodeURIComponent(
+      event.description
+    )}&location=${encodeURIComponent(event.location)}`;
+
+    window.open(googleUrl, "_blank");
+  }
+
+  function shareEvent() {
+    if (navigator.share) {
+      navigator.share({
+        title: "{{ event.title|escapejs }}",
+        text: "Check out this event: {{ event.title|escapejs }}",
+        url: window.location.href,
+      });
+    } else {
+      // Fallback: copy URL to clipboard
+      navigator.clipboard.writeText(window.location.href).then(function () {
+        alert("Event URL copied to clipboard!");
+      });
+    }
+  }
+</script>
+{% endblock %}
